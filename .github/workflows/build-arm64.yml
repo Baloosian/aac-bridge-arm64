@@ -1,0 +1,47 @@
+name: Build ARM64
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-arm64:
+    runs-on: windows-11-arm
+    steps:
+      - name: Haal main.py op
+        uses: actions/checkout@v4
+
+      - name: Stel native ARM64 Python 3.12 in
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: "arm64"
+
+      - name: Bouw AAC_Bridge.exe (ARM64)
+        shell: pwsh
+        run: |
+          python -c "import platform; print('Architectuur:', platform.machine())"
+          python -m pip install --upgrade pip
+          pip install pyperclip requests pystray pillow pyinstaller
+          python -m PyInstaller --noconsole --onefile --name AAC_Bridge main.py
+
+      - name: Bouw pocket-tts.exe (ARM64)
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/kyutai-labs/pocket-tts.git pocket-tts-src
+          Set-Location pocket-tts-src/rust
+          cargo build --release
+
+      - name: Verzamel beide ARM64-bestanden
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release_arm64
+          Copy-Item dist/AAC_Bridge.exe release_arm64/
+          Copy-Item pocket-tts-src/rust/target/release/pocket-tts.exe release_arm64/
+
+      - name: Upload als download (Artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: AAC_Bridge_ARM64
+          path: release_arm64/
