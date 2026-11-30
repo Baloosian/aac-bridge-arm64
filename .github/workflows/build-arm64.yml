@@ -10,10 +10,10 @@ jobs:
     runs-on: windows-11-arm
     steps:
       - name: Haal main.py op
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Stel native ARM64 Python 3.12 in
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           architecture: "arm64"
@@ -41,7 +41,7 @@ jobs:
           Copy-Item pocket-tts-src/rust/target/release/pocket-tts.exe release_arm64/
 
       - name: Upload als download (Artifact)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: AAC_Bridge_ARM64
           path: release_arm64/
